@@ -45,6 +45,45 @@ export const Colors = {
   diffS: '#c8a030',
 };
 
+// ギルドホール調（新デザイン）の配色。ドット枠・ボタン・演出で使う
+export const Guild = {
+  outline: '#170f26',
+
+  // ウィンドウ
+  window: '#1b1740',
+  windowInner: '#2b2460',
+  windowText: '#f6f5ff',
+  windowDim: '#c3bbe6',
+  ring: '#5a4f9a',
+  backdrop: '#1f184d',
+  scrim: 'rgba(13,10,30,0.82)',
+
+  // 会話ウィンドウ
+  talk: '#f6f5ff',
+  talkText: '#1b1740',
+  talkRing: '#24479f',
+
+  // 金・報酬
+  gold: '#f1c232',
+  goldLight: '#fff0a0',
+  goldDark: '#b4831f',
+  goldText: '#2a1608',
+  statUp: '#7fe08c',
+  barEmpty: '#3a3168',
+
+  // サブボタン
+  indigo: '#4a3f8c',
+  indigoLight: '#7d70cc',
+  indigoDark: '#2f2763',
+
+  // 依頼書
+  paper: '#f0e6c0',
+  paperEdge: '#cdbd8a',
+  paperText: '#2a1b12',
+  paperDim: '#5c4326',
+  stamp: '#c22633',
+};
+
 export const Fonts = {
   mono: 'BestTen-DOT',
   monoBold: 'BestTen-DOT_Bold',
@@ -56,6 +95,13 @@ export const Fonts = {
     xl: 20,
     xxl: 24,
     title: 28,
+  },
+  // BestTen-DOTは10ドット格子のフォント。格子に合う大きさだけを使うとにじみにくい
+  pixel: {
+    sm: 15,
+    md: 20,
+    lg: 30,
+    xl: 40,
   },
 };
 

@@ -1,23 +1,27 @@
-﻿import React from 'react';
-import { View, Text, FlatList, StyleSheet, Alert } from 'react-native';
+﻿import React, { useState } from 'react';
+import { View, Text, FlatList, StyleSheet } from 'react-native';
+import {
+  NavigationProp,
+  ParamListBase,
+  useNavigation,
+} from '@react-navigation/native';
 import { useQuestStore } from '../store/useQuestStore';
 import { useCharacterStore } from '../store/useCharacterStore';
+import { useInventoryStore } from '../store/useInventoryStore';
 import { DifficultyBadge } from '../components/common/DifficultyBadge';
 import { GuildButton } from '../components/common/GuildButton';
 import { PixelBorder } from '../components/common/PixelBorder';
+import { QuestResultModal } from '../components/guild/QuestResultModal';
+import { ReceptionDialog } from '../components/guild/ReceptionDialog';
 import { Colors, Fonts, Spacing } from '../constants/theme';
 import { Quest } from '../types';
+import { buildQuestResult, QuestResult } from '../utils/questResult';
+import { formatDuration } from '../utils/time';
 
-function formatElapsed(ms: number): string {
-  const minutes = Math.floor(ms / 60000);
-  const hours = Math.floor(minutes / 60);
-  const days = Math.floor(hours / 24);
-  if (days > 0) return `${days}日経過`;
-  if (hours > 0) return `${hours}時間経過`;
-  return `${minutes}分経過`;
-}
+type Pending = { kind: 'report' | 'abandon'; quest: Quest };
 
 export function ActiveQuestsScreen() {
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const quests = useQuestStore(s => s.quests);
   const activeQuests = quests.filter(q => q.status === 'active');
   const completeQuest = useQuestStore(s => s.completeQuest);
@@ -26,40 +30,39 @@ export function ActiveQuestsScreen() {
   const gainGold = useCharacterStore(s => s.gainGold);
   const incrementCompletedQuests = useCharacterStore(s => s.incrementCompletedQuests);
 
-  const handleComplete = (quest: Quest) => {
-    Alert.alert(
-      'クエスト完了報告',
-      `「${quest.title}」を達成しましたか？\n\n報酬を受け取ります:\n EXP +${quest.reward.exp}\n Gold +${quest.reward.gold}`,
-      [
-        { text: 'まだ', style: 'cancel' },
-        {
-          text: '報告する！',
-          onPress: () => {
-            const reward = completeQuest(quest.id);
-            if (reward) {
-              gainExp(reward.exp);
-              gainGold(reward.gold);
-              incrementCompletedQuests();
-              Alert.alert(
-                '✨ クエスト達成！',
-                `EXP +${reward.exp}\nGold +${reward.gold}\n\nよくやった、冒険者よ！`,
-              );
-            }
-          },
-        },
-      ],
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [result, setResult] = useState<QuestResult | null>(null);
+
+  const reportQuest = (quest: Quest) => {
+    const before = useCharacterStore.getState().character;
+    const reward = completeQuest(quest.id);
+    if (!reward) return;
+    gainExp(reward.exp);
+    gainGold(reward.gold);
+    incrementCompletedQuests();
+
+    const { getTotalAttack, getTotalDefense } = useInventoryStore.getState();
+    setResult(
+      buildQuestResult(
+        quest,
+        before,
+        useCharacterStore.getState().character,
+        { attack: getTotalAttack(), defense: getTotalDefense() },
+        Date.now(),
+      ),
     );
   };
 
-  const handleAbandon = (quest: Quest) => {
-    Alert.alert(
-      'クエスト放棄',
-      `「${quest.title}」を放棄しますか？\nクエストは掲示板に戻ります。`,
-      [
-        { text: 'キャンセル', style: 'cancel' },
-        { text: '放棄する', style: 'destructive', onPress: () => abandonQuest(quest.id) },
-      ],
-    );
+  const handleConfirm = () => {
+    if (!pending) return;
+    setPending(null);
+    if (pending.kind === 'report') reportQuest(pending.quest);
+    else abandonQuest(pending.quest.id);
+  };
+
+  const closeResultAndGo = (screen: string, params?: object) => {
+    setResult(null);
+    navigation.navigate(screen, params);
   };
 
   const now = Date.now();
@@ -87,7 +90,7 @@ export function ActiveQuestsScreen() {
                     {item.title}
                   </Text>
                   <Text style={styles.elapsed}>
-                    {item.acceptedAt ? formatElapsed(now - item.acceptedAt) : ''}
+                    {item.acceptedAt ? `${formatDuration(now - item.acceptedAt)}経過` : ''}
                   </Text>
                 </View>
               </View>
@@ -105,19 +108,42 @@ export function ActiveQuestsScreen() {
                   <GuildButton
                     label="放棄"
                     variant="ghost"
-                    onPress={() => handleAbandon(item)}
+                    onPress={() => setPending({ kind: 'abandon', quest: item })}
                     style={styles.smallBtn}
                   />
                   <GuildButton
                     label="報告！"
                     variant="primary"
-                    onPress={() => handleComplete(item)}
+                    onPress={() => setPending({ kind: 'report', quest: item })}
                     style={styles.smallBtn}
                   />
                 </View>
               </View>
             </PixelBorder>
           )}
+        />
+      )}
+
+      <ReceptionDialog
+        visible={pending !== null}
+        message={
+          pending?.kind === 'abandon'
+            ? `「${pending.quest.title}」をあきらめる？\n依頼書は掲示板に戻しておくね。`
+            : `おかえり！「${pending?.quest.title ?? ''}」\n達成できたんだね？`
+        }
+        confirmLabel={pending?.kind === 'abandon' ? '放棄する' : '報告する！'}
+        cancelLabel={pending?.kind === 'abandon' ? 'やめる' : 'まだ'}
+        onConfirm={handleConfirm}
+        onCancel={() => setPending(null)}
+      />
+      {result && (
+        <QuestResultModal
+          result={result}
+          onGoHome={() => closeResultAndGo('Home')}
+          onOpenSkills={() =>
+            closeResultAndGo('Character', { openSkillTree: true })
+          }
+          onClose={() => setResult(null)}
         />
       )}
     </View>
