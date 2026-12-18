@@ -8,6 +8,12 @@ import {
   Modal,
   Alert,
 } from 'react-native';
+import {
+  NavigationProp,
+  RouteProp,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import { useCharacterStore } from '../store/useCharacterStore';
 import { useInventoryStore } from '../store/useInventoryStore';
 import { PixelBorder } from '../components/common/PixelBorder';
@@ -48,7 +54,13 @@ interface SynthesisGroup {
   type: string;
 }
 
+type CharacterParams = {
+  Character: { openSkillTree?: boolean } | undefined;
+};
+
 export function CharacterScreen() {
+  const navigation = useNavigation<NavigationProp<CharacterParams>>();
+  const route = useRoute<RouteProp<CharacterParams, 'Character'>>();
   const character = useCharacterStore(s => s.character);
   const isLoaded = useCharacterStore(s => s.isLoaded);
   const items = useInventoryStore(s => s.items);
@@ -78,6 +90,14 @@ export function CharacterScreen() {
       setShowJobSelect(true);
     }
   }, [isLoaded]);
+
+  // 達成画面の「スキルをおぼえる」から来た場合。職業が未選択なら選び終えてから開く
+  const openSkillTree = route.params?.openSkillTree === true;
+  useEffect(() => {
+    if (!openSkillTree || character.jobId === null) return;
+    setShowSkillTree(true);
+    navigation.setParams({ openSkillTree: undefined });
+  }, [openSkillTree, character.jobId, navigation]);
 
   const synthesisGroups: SynthesisGroup[] = React.useMemo(() => {
     const groupMap = new Map<string, SynthesisGroup>();
