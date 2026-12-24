@@ -243,9 +243,9 @@ export function QuestBoardScreen() {
                   <Text style={[styles.rewardText, { color: Colors.gold }]}>Gold +{item.reward.gold}</Text>
                 </View>
                 <View style={styles.actions}>
-                  <GuildButton label="削除" variant="ghost" onPress={() => handleDelete(item)} style={styles.smallBtn} />
-                  <GuildButton label="編集" variant="ghost" onPress={() => openEdit(item)} style={styles.smallBtn} />
-                  <GuildButton label="受注" onPress={() => handleAccept(item)} style={styles.smallBtn} />
+                  <GuildButton label="削除" variant="ghost" onPress={() => handleDelete(item)} style={styles.actionBtn} />
+                  <GuildButton label="編集" variant="ghost" onPress={() => openEdit(item)} style={styles.actionBtn} />
+                  <GuildButton label="受注" onPress={() => handleAccept(item)} style={styles.actionBtn} />
                 </View>
               </View>
             </PixelBorder>
@@ -440,11 +440,11 @@ const styles = StyleSheet.create({
   questDesc: { fontFamily: Fonts.mono, fontSize: Fonts.size.sm, color: Colors.textDim, lineHeight: 18 },
   questConditions: { fontFamily: Fonts.mono, fontSize: Fonts.size.xs, color: Colors.textDim, lineHeight: 16 },
   questDeadline: { fontFamily: Fonts.mono, fontSize: Fonts.size.xs, color: Colors.textDim },
-  questFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  rewards: { gap: 2 },
+  questFooter: { gap: Spacing.sm },
+  rewards: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.md, rowGap: 2 },
   rewardText: { fontFamily: Fonts.mono, fontSize: Fonts.size.xs, color: Colors.textDim },
   actions: { flexDirection: 'row', gap: Spacing.xs },
-  smallBtn: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
+  actionBtn: { flex: 1 },
   createBtn: { margin: Spacing.lg, marginTop: Spacing.sm },
   modalBg: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'center', padding: Spacing.lg },
   modal: { maxHeight: '90%' },

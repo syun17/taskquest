@@ -196,13 +196,19 @@ const styles = StyleSheet.create({
     color: Colors.textDim,
     lineHeight: 18,
   },
-  questFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  questFooter: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
   rewards: { gap: 2 },
   rewardText: {
     fontFamily: Fonts.mono,
     fontSize: Fonts.size.xs,
     color: Colors.textDim,
   },
-  actions: { flexDirection: 'row', gap: Spacing.sm },
+  actions: { flexDirection: 'row', gap: Spacing.sm, marginLeft: 'auto' },
   smallBtn: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs },
 });
