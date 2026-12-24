@@ -6,7 +6,6 @@ import {
   StyleSheet,
   StyleProp,
   ViewStyle,
-  TouchableOpacity,
 } from 'react-native';
 import { PixelBorder } from '../components/common/PixelBorder';
 import { GuildButton } from '../components/common/GuildButton';

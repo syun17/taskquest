@@ -8,12 +8,12 @@ import {
   Modal,
   TextInput,
   ScrollView,
-  Alert,
 } from 'react-native';
 import { useQuestStore } from '../store/useQuestStore';
 import { DifficultyBadge } from '../components/common/DifficultyBadge';
 import { GuildButton } from '../components/common/GuildButton';
 import { PixelBorder } from '../components/common/PixelBorder';
+import { useReceptionDialog } from '../components/guild/useReceptionDialog';
 import { Colors, Fonts, Spacing } from '../constants/theme';
 import { Quest, QuestDifficulty } from '../types';
 import { DIFFICULTY_EXP, DIFFICULTY_GOLD } from '../constants/gameData';
@@ -73,6 +73,8 @@ export function QuestBoardScreen() {
   const [editDifficulty, setEditDifficulty] = useState<QuestDifficulty>('E');
   const [editTagsInput, setEditTagsInput] = useState('');
 
+  const { tell, dialog } = useReceptionDialog();
+
   const openEdit = (quest: Quest) => {
     setEditingQuest(quest);
     setEditTitle(quest.title);
@@ -89,7 +91,7 @@ export function QuestBoardScreen() {
   const handleSaveEdit = () => {
     if (!editingQuest) return;
     if (!editTitle.trim()) {
-      Alert.alert('エラー', 'クエスト名を入力してください');
+      tell({ message: 'クエスト名も書いてね。' });
       return;
     }
     const tags = parseTags(editTagsInput);
@@ -105,26 +107,26 @@ export function QuestBoardScreen() {
   };
 
   const handleAccept = (quest: Quest) => {
-    Alert.alert(
-      'クエスト受注',
-      `「${quest.title}」を受注しますか？\n\n報酬: ${quest.reward.exp}EXP / ${quest.reward.gold}G`,
-      [
-        { text: 'キャンセル', style: 'cancel' },
-        { text: '受注する', onPress: () => acceptQuest(quest.id) },
-      ],
-    );
+    tell({
+      message: `「${quest.title}」を受けてくれるの？\n報酬は${quest.reward.exp}EXPと${quest.reward.gold}Gだよ。`,
+      confirmLabel: '受注する',
+      cancelLabel: 'やめる',
+      onConfirm: () => acceptQuest(quest.id),
+    });
   };
 
   const handleDelete = (quest: Quest) => {
-    Alert.alert('クエスト削除', `「${quest.title}」を削除しますか？`, [
-      { text: 'キャンセル', style: 'cancel' },
-      { text: '削除', style: 'destructive', onPress: () => deleteQuest(quest.id) },
-    ]);
+    tell({
+      message: `「${quest.title}」の依頼書をはがす？\n削除すると元に戻せないよ。`,
+      confirmLabel: '削除する',
+      cancelLabel: 'やめる',
+      onConfirm: () => deleteQuest(quest.id),
+    });
   };
 
   const handleCreate = () => {
     if (!title.trim()) {
-      Alert.alert('エラー', 'クエスト名を入力してください');
+      tell({ message: 'クエスト名も書いてね。' });
       return;
     }
     const tags = parseTags(tagsInput);
@@ -243,9 +245,9 @@ export function QuestBoardScreen() {
                   <Text style={[styles.rewardText, { color: Colors.gold }]}>Gold +{item.reward.gold}</Text>
                 </View>
                 <View style={styles.actions}>
-                  <GuildButton label="削除" variant="ghost" onPress={() => handleDelete(item)} style={styles.smallBtn} />
-                  <GuildButton label="編集" variant="ghost" onPress={() => openEdit(item)} style={styles.smallBtn} />
-                  <GuildButton label="受注" onPress={() => handleAccept(item)} style={styles.smallBtn} />
+                  <GuildButton label="削除" variant="ghost" onPress={() => handleDelete(item)} style={styles.actionBtn} />
+                  <GuildButton label="編集" variant="ghost" onPress={() => openEdit(item)} style={styles.actionBtn} />
+                  <GuildButton label="受注" onPress={() => handleAccept(item)} style={styles.actionBtn} />
                 </View>
               </View>
             </PixelBorder>
@@ -281,6 +283,7 @@ export function QuestBoardScreen() {
             </ScrollView>
           </PixelBorder>
         </View>
+        {dialog}
       </Modal>
 
       {/* 編集モーダル */}
@@ -304,7 +307,9 @@ export function QuestBoardScreen() {
             </ScrollView>
           </PixelBorder>
         </View>
+        {dialog}
       </Modal>
+      {!showCreate && !editingQuest && dialog}
     </View>
   );
 }
@@ -440,11 +445,11 @@ const styles = StyleSheet.create({
   questDesc: { fontFamily: Fonts.mono, fontSize: Fonts.size.sm, color: Colors.textDim, lineHeight: 18 },
   questConditions: { fontFamily: Fonts.mono, fontSize: Fonts.size.xs, color: Colors.textDim, lineHeight: 16 },
   questDeadline: { fontFamily: Fonts.mono, fontSize: Fonts.size.xs, color: Colors.textDim },
-  questFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  rewards: { gap: 2 },
+  questFooter: { gap: Spacing.sm },
+  rewards: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.md, rowGap: 2 },
   rewardText: { fontFamily: Fonts.mono, fontSize: Fonts.size.xs, color: Colors.textDim },
   actions: { flexDirection: 'row', gap: Spacing.xs },
-  smallBtn: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
+  actionBtn: { flex: 1 },
   createBtn: { margin: Spacing.lg, marginTop: Spacing.sm },
   modalBg: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'center', padding: Spacing.lg },
   modal: { maxHeight: '90%' },

@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import { useBattleStore } from '../store/useBattleStore';
 import { useInventoryStore } from '../store/useInventoryStore';
@@ -13,6 +12,7 @@ import { ARENA_SHOP_ITEMS, ArenaShopItem } from '../constants/arenaData';
 import { PixelBorder } from '../components/common/PixelBorder';
 import { GuildButton } from '../components/common/GuildButton';
 import { RarityBadge } from '../components/common/RarityBadge';
+import { useReceptionDialog } from '../components/guild/useReceptionDialog';
 import { Colors, Fonts, Spacing } from '../constants/theme';
 
 const TYPE_LABELS: Record<string, string> = {
@@ -95,40 +95,37 @@ export function ArenaShopScreen() {
   const addItem = useInventoryStore(s => s.addItem);
   const setTitle = useCharacterStore(s => s.setTitle);
 
-  const handleBuy = (shopItem: ArenaShopItem) => {
-    Alert.alert(
-      'アリーナショップ',
-      `「${shopItem.name}」を ${shopItem.cost} コインで購入しますか？`,
-      [
-        { text: 'キャンセル', style: 'cancel' },
-        {
-          text: '購入する',
-          onPress: () => {
-            const success = spendCoins(shopItem.cost);
-            if (!success) {
-              Alert.alert('コイン不足', 'アリーナコインが足りません');
-              return;
-            }
+  const { tell, dialog } = useReceptionDialog();
 
-            if (shopItem.type === 'item' && shopItem.itemData) {
-              const { type, rarity, attack, defense } = shopItem.itemData;
-              addItem({
-                name: shopItem.name,
-                type,
-                rarity,
-                description: shopItem.description,
-                attack: attack > 0 ? attack : undefined,
-                defense: defense > 0 ? defense : undefined,
-              });
-              Alert.alert('購入完了！', `「${shopItem.name}」をインベントリに追加しました`);
-            } else if (shopItem.type === 'title' && shopItem.titleData) {
-              setTitle(shopItem.titleData);
-              Alert.alert('称号取得！', `称号「${shopItem.titleData}」を設定しました`);
-            }
-          },
-        },
-      ],
-    );
+  const handleBuy = (shopItem: ArenaShopItem) => {
+    tell({
+      message: `「${shopItem.name}」だね。\n${shopItem.cost}コインで購入する？`,
+      confirmLabel: '購入する',
+      cancelLabel: 'やめる',
+      onConfirm: () => {
+        const success = spendCoins(shopItem.cost);
+        if (!success) {
+          tell({ message: 'アリーナコインが足りないみたい。' });
+          return;
+        }
+
+        if (shopItem.type === 'item' && shopItem.itemData) {
+          const { type, rarity, attack, defense } = shopItem.itemData;
+          addItem({
+            name: shopItem.name,
+            type,
+            rarity,
+            description: shopItem.description,
+            attack: attack > 0 ? attack : undefined,
+            defense: defense > 0 ? defense : undefined,
+          });
+          tell({ message: `まいどあり！\n「${shopItem.name}」を持ち物に入れておいたよ。` });
+        } else if (shopItem.type === 'title' && shopItem.titleData) {
+          setTitle(shopItem.titleData);
+          tell({ message: `おめでとう！\n今日から「${shopItem.titleData}」を名乗ってね。` });
+        }
+      },
+    });
   };
 
   return (
@@ -153,6 +150,7 @@ export function ArenaShopScreen() {
           onBuy={handleBuy}
         />
       ))}
+      {dialog}
     </ScrollView>
   );
 }

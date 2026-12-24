@@ -6,10 +6,10 @@ import {
   StyleSheet,
   StyleProp,
   ViewStyle,
-  Alert,
 } from 'react-native';
 import { PixelBorder } from '../components/common/PixelBorder';
 import { GuildButton } from '../components/common/GuildButton';
+import { useReceptionDialog } from '../components/guild/useReceptionDialog';
 import { Colors, Fonts, Spacing } from '../constants/theme';
 import { SkillId } from '../types';
 import { SKILL_TREE, SKILLS } from '../constants/gameData';
@@ -35,27 +35,29 @@ export function SkillTreeScreen({
   onUnequip,
   onClose,
 }: Props) {
+  const { tell, dialog } = useReceptionDialog();
+
   const handleUnlock = (skillId: SkillId) => {
     const node = SKILL_TREE.find(n => n.skillId === skillId);
     if (!node) return;
 
     if (level < node.requiredLevel) {
-      Alert.alert('レベル不足', `Lv${node.requiredLevel} 以上が必要です`);
+      tell({ message: `このスキルにはLv${node.requiredLevel}以上が必要だよ。` });
       return;
     }
     if (skillPoints < node.spCost) {
-      Alert.alert('SP不足', `SP${node.spCost} が必要です (所持: ${skillPoints})`);
+      tell({ message: `SPが足りないみたい。\n必要: ${node.spCost} / 所持: ${skillPoints}` });
       return;
     }
     if (node.prerequisite && !unlockedSkills.includes(node.prerequisite)) {
       const prereq = SKILLS[node.prerequisite];
-      Alert.alert('前提スキル未習得', `先に「${prereq.name}」を習得してください`);
+      tell({ message: `先に「${prereq.name}」を習得してね。` });
       return;
     }
 
     const ok = onUnlock(skillId);
     if (ok) {
-      Alert.alert('スキル習得', `「${SKILLS[skillId].name}」を習得しました！`);
+      tell({ message: `「${SKILLS[skillId].name}」を習得したよ！` });
     }
   };
 
@@ -65,7 +67,7 @@ export function SkillTreeScreen({
     } else {
       const ok = onEquip(skillId);
       if (!ok) {
-        Alert.alert('装備スロット満杯', '装備スキルは最大3つまでです');
+        tell({ message: 'セットできるスキルは3つまでだよ。' });
       }
     }
   };
@@ -148,6 +150,7 @@ export function SkillTreeScreen({
       <View style={styles.footer}>
         <GuildButton label="閉じる" onPress={onClose} variant="ghost" />
       </View>
+      {dialog}
     </View>
   );
 }
