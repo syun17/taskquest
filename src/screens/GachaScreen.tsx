@@ -4,13 +4,13 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import { useCharacterStore } from '../store/useCharacterStore';
 import { useInventoryStore } from '../store/useInventoryStore';
 import { PixelBorder } from '../components/common/PixelBorder';
 import { GuildButton } from '../components/common/GuildButton';
 import { RarityBadge } from '../components/common/RarityBadge';
+import { useReceptionDialog } from '../components/guild/useReceptionDialog';
 import { Colors, Fonts, Spacing } from '../constants/theme';
 import { Item, GuildRank } from '../types';
 import { GACHA_RATES_BY_RANK, RANK_ORDER } from '../constants/gameData';
@@ -34,13 +34,15 @@ export function GachaScreen() {
   const isMountedRef = useRef(true);
   useEffect(() => { return () => { isMountedRef.current = false; }; }, []);
 
+  const { tell, dialog } = useReceptionDialog();
+
   const canRoll = character.gold >= GACHA_COST;
   const rates = GACHA_RATES_BY_RANK[character.guildRank];
   const commonRate = 100 - rates.legendary - rates.epic - rates.rare;
 
   const handleRoll = () => {
     if (character.gold < GACHA_COST) {
-      Alert.alert('Goldが足りない', `ガチャには${GACHA_COST}Gが必要です。\nクエストを達成してGoldを稼ごう！`);
+      tell({ message: `ガチャには${GACHA_COST}Gが必要だよ。\nクエストを達成してGoldを稼ごう！` });
       return;
     }
 
@@ -174,6 +176,7 @@ export function GachaScreen() {
           );
         })}
       </PixelBorder>
+      {dialog}
     </ScrollView>
   );
 }
