@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
@@ -193,12 +192,6 @@ export function BattleScreen() {
     // executePlayerAction already handles opponent turn and returns isPlayerTurn: true
   }, [mode, manualState.isPlayerTurn, manualDone]);
 
-  const handleManualComplete = () => {
-    if (manualDone && !showResult) {
-      setShowResult(true);
-    }
-  };
-
   useEffect(() => {
     if (mode === 'manual' && manualDone && !showResult) {
       setShowResult(true);
@@ -209,7 +202,6 @@ export function BattleScreen() {
     if (rewardAppliedRef.current || !opponent) { navigation.goBack(); return; }
     rewardAppliedRef.current = true;
 
-    const won = mode === 'auto' ? autoResult.won : manualState.playerHp > 0 && !manualDone || (manualState.opponentHp <= 0);
     const finalWon = mode === 'auto' ? autoResult.won : manualState.opponentHp <= 0;
     const log = mode === 'auto' ? autoResult.log : manualState.log;
 

@@ -82,14 +82,13 @@ export function CharacterScreen() {
   const [selectedItem, setSelectedItem] = useState<Item | null>(null);
   const [showSkillTree, setShowSkillTree] = useState(false);
   const [showJobSelect, setShowJobSelect] = useState(false);
-  const [showReincarnateConfirm, setShowReincarnateConfirm] = useState(false);
 
   // 初回: 職業が未選択の場合に自動的に選択モーダルを開く
   useEffect(() => {
     if (isLoaded && character.jobId === null) {
       setShowJobSelect(true);
     }
-  }, [isLoaded]);
+  }, [isLoaded, character.jobId]);
 
   // 達成画面の「スキルをおぼえる」から来た場合。職業が未選択なら選び終えてから開く
   const openSkillTree = route.params?.openSkillTree === true;
