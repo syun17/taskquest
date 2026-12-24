@@ -39,6 +39,7 @@ src/
 - 共通 UI は `src/components/common/` に配置
 - スタイルは `StyleSheet.create` でファイル末尾にまとめる
 - テーマ色は `Colors` から参照、直書き禁止
+- 確認やお知らせは `useReceptionDialog`（`src/components/guild/`）で出す。`Alert.alert` は端末標準の見た目になるため使わない
 - フォントは `Fonts.mono`（BestTen-DOT）を使用、system fontへの直書き禁止
 
 ## よく使うコマンド

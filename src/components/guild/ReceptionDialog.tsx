@@ -9,7 +9,8 @@ interface Props {
   visible: boolean;
   message: string;
   confirmLabel: string;
-  cancelLabel: string;
+  /** 省くと、確認のボタンだけを出す */
+  cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -48,12 +49,14 @@ export function ReceptionDialog({
           <Text style={styles.message}>{message}</Text>
         </PixelFrame>
         <View style={styles.actions}>
-          <PixelButton
-            label={cancelLabel}
-            variant="indigo"
-            onPress={onCancel}
-            style={styles.cancel}
-          />
+          {cancelLabel !== undefined && (
+            <PixelButton
+              label={cancelLabel}
+              variant="indigo"
+              onPress={onCancel}
+              style={styles.cancel}
+            />
+          )}
           <PixelButton
             label={confirmLabel}
             onPress={onConfirm}

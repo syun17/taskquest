@@ -6,7 +6,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   Modal,
-  Alert,
 } from 'react-native';
 import {
   NavigationProp,
@@ -20,6 +19,7 @@ import { PixelBorder } from '../components/common/PixelBorder';
 import { ExpBar } from '../components/common/ExpBar';
 import { RarityBadge } from '../components/common/RarityBadge';
 import { GuildButton } from '../components/common/GuildButton';
+import { useReceptionDialog } from '../components/guild/useReceptionDialog';
 import { Colors, Fonts, Spacing } from '../constants/theme';
 import { Item, ItemRarity, JobId, SkillId } from '../types';
 import { calculatePlayerStats } from '../utils/battleCalculator';
@@ -114,100 +114,81 @@ export function CharacterScreen() {
     return Array.from(groupMap.values()).filter(g => g.count >= 4);
   }, [items]);
 
+  const { tell, dialog } = useReceptionDialog();
+
   const handleSell = (item: Item) => {
     if (item.equipped) {
-      Alert.alert('エラー', '装備中のアイテムは売却できません');
+      tell({ message: '装備中のアイテムは売れないよ。' });
       return;
     }
     const SELL_PRICES: Record<string, number> = {
       common: 15, rare: 60, epic: 200, legendary: 800,
     };
     const price = SELL_PRICES[item.rarity];
-    Alert.alert(
-      'アイテム売却',
-      `「${item.name}」を${price}Gで売却しますか？`,
-      [
-        { text: 'キャンセル', style: 'cancel' },
-        {
-          text: '売却',
-          onPress: () => {
-            const gold = sellItem(item.id);
-            gainGold(gold);
-            setSelectedItem(null);
-            Alert.alert('売却完了', `${gold}G を入手した！`);
-          },
-        },
-      ],
-    );
+    tell({
+      message: `「${item.name}」だね。\n${price}Gで買い取るけど、いい？`,
+      confirmLabel: '売却する',
+      cancelLabel: 'やめる',
+      onConfirm: () => {
+        const gold = sellItem(item.id);
+        gainGold(gold);
+        setSelectedItem(null);
+        tell({ message: `まいどあり！\n${gold}Gを渡しておくね。` });
+      },
+    });
   };
 
   const handleSynthesize = (group: SynthesisGroup) => {
     const nextRarity = RARITY_NEXT[group.rarity];
     if (!nextRarity) return;
-    Alert.alert(
-      '装備合成',
-      `「${group.itemName}」(${RARITY_LABELS[group.rarity]}) を4個合成して\n${RARITY_LABELS[nextRarity]}アイテムを作成しますか？`,
-      [
-        { text: 'キャンセル', style: 'cancel' },
-        {
-          text: '合成する',
-          onPress: () => {
-            const result = synthesizeItems(group.itemName, group.rarity);
-            if (result) {
-              Alert.alert('合成成功！', `${RARITY_LABELS[result.rarity]} 「${result.name}」 を入手した！`);
-            } else {
-              Alert.alert('合成失敗', '合成できませんでした');
-            }
-          },
-        },
-      ],
-    );
+    tell({
+      message: `「${group.itemName}」(${RARITY_LABELS[group.rarity]})を4個使って、${RARITY_LABELS[nextRarity]}の装備を作る？`,
+      confirmLabel: '合成する',
+      cancelLabel: 'やめる',
+      onConfirm: () => {
+        const result = synthesizeItems(group.itemName, group.rarity);
+        tell({
+          message: result
+            ? `合成成功！\n${RARITY_LABELS[result.rarity]}の「${result.name}」ができたよ。`
+            : 'ごめん、合成できなかったよ。',
+        });
+      },
+    });
   };
 
   const handleSelectJob = (jobId: JobId) => {
     const isInitial = character.jobId === null;
     if (!isInitial && character.gold < JOB_DATA[jobId].changeCost) {
-      Alert.alert('ゴールド不足', '500G が必要です');
+      tell({ message: `職業を変えるには${JOB_DATA[jobId].changeCost}Gが必要だよ。` });
       return;
     }
-    Alert.alert(
-      '職業選択',
-      isInitial
-        ? `「${JOB_DATA[jobId].name}」を選びますか？`
-        : `「${JOB_DATA[jobId].name}」に変更しますか？(500G消費)`,
-      [
-        { text: 'キャンセル', style: 'cancel' },
-        {
-          text: '確定',
-          onPress: () => {
-            setJob(jobId);
-            setShowJobSelect(false);
-          },
-        },
-      ],
-    );
+    tell({
+      message: isInitial
+        ? `「${JOB_DATA[jobId].name}」として登録する？`
+        : `「${JOB_DATA[jobId].name}」に変える？\n手数料は${JOB_DATA[jobId].changeCost}Gだよ。`,
+      confirmLabel: '決める',
+      cancelLabel: 'やめる',
+      onConfirm: () => {
+        setJob(jobId);
+        setShowJobSelect(false);
+      },
+    });
   };
 
   const handleIncarnate = () => {
     if (character.level < 50) {
-      Alert.alert('転生不可', 'レベル50以上で転生できます');
+      tell({ message: '転生できるのはLv50からだよ。' });
       return;
     }
-    Alert.alert(
-      '転生確認',
-      `転生するとLv1に戻り、ゴールドがリセットされます。\n装備・スキルは維持されます。\n\n転生ボーナス: ATK+5, DEF+3 が永続的に加算されます。\n\n(転生回数: ${character.incarnationCount}回 → ${character.incarnationCount + 1}回)\n\n本当に転生しますか？`,
-      [
-        { text: 'キャンセル', style: 'cancel' },
-        {
-          text: '転生する',
-          style: 'destructive',
-          onPress: () => {
-            incarnate();
-            Alert.alert('転生成功！', '新たな冒険の始まりです！');
-          },
-        },
-      ],
-    );
+    tell({
+      message: `転生するとLv1に戻って、Goldもなくなるよ。装備とスキルはそのまま。\nかわりにATK+5とDEF+3がずっと付くよ。\n${character.incarnationCount + 1}回目の転生、本当にする？`,
+      confirmLabel: '転生する',
+      cancelLabel: 'やめる',
+      onConfirm: () => {
+        incarnate();
+        tell({ message: '転生できたよ。\n新たな冒険の始まりだね！' });
+      },
+    });
   };
 
   const currentJob = character.jobId ? JOB_DATA[character.jobId] : null;
@@ -433,6 +414,7 @@ export function CharacterScreen() {
             </PixelBorder>
           )}
         </View>
+        {dialog}
       </Modal>
 
       {/* Job Select Modal */}
@@ -446,6 +428,7 @@ export function CharacterScreen() {
           currentGold={character.gold}
           currentJobId={character.jobId}
         />
+        {dialog}
       </Modal>
 
       {/* Skill Tree Modal */}
@@ -461,6 +444,7 @@ export function CharacterScreen() {
           onClose={() => setShowSkillTree(false)}
         />
       </Modal>
+      {!selectedItem && !showJobSelect && dialog}
     </ScrollView>
   );
 }
