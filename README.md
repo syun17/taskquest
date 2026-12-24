@@ -193,3 +193,9 @@ npx @react-native-community/cli link
 | 進行中 | 受注済みクエストの完了報告・放棄 |
 | キャラ | キャラクター情報とアイテム装備・売却 |
 | ガチャ | 装備アイテムのガチャ（1日制限あり・Gold消費） |
+
+---
+
+## プライバシーポリシー
+
+[docs/privacy-policy/index.html](docs/privacy-policy/index.html) にある。Google Play に登録する公開ページで、公開先は `https://syun17.com/taskquest/privacy-policy/` の予定。保存するデータ、権限、使うライブラリを変えたら、このページと Play Console のデータセーフティも一緒に直す。
